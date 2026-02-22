@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.JobPostMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO job_post (
+            user_id, title, workplace_name, address, address_detail,
+            latitude, longitude, recruit_count, work_start_date, work_end_date,
+            work_days, work_start_time, work_end_time, break_start_time, break_end_time,
+            wage_type, wage_amount, posting_start_date, posting_end_date,
+            work_content, qualification, requirements, precautions,
+            logo_path, status
+        ) VALUES (
+            #{userId}, #{title}, #{workplaceName}, #{address}, #{addressDetail},
+            #{latitude}, #{longitude}, #{recruitCount}, #{workStartDate}, #{workEndDate},
+            #{workDays}, #{workStartTime}, #{workEndTime}, #{breakStartTime}, #{breakEndTime},
+            #{wageType}, #{wageAmount}, #{postingStartDate}, #{postingEndDate},
+            #{workContent}, #{qualification}, #{requirements}, #{precautions},
+            #{logoPath}, COALESCE(#{status}, 'ACTIVE')
+        )
+    </insert>
+
+    <insert id="insertTask">
+        INSERT INTO job_task (job_post_id, task_order, task_content)
+        VALUES (#{jobPostId}, #{taskOrder}, #{taskContent})
+    </insert>
+
+    <select id="findByIdWithEmployer" resultType="com.blog.domain.JobPostDto">
+        SELECT jp.*, u.name AS employerName, u.phone AS employerPhone,
+               (SELECT uf.stored_name FROM user_file uf WHERE uf.user_id = jp.user_id AND uf.file_type = 'STORE_LOGO' LIMIT 1) AS employerLogoStoredName
+        FROM job_post jp
+        JOIN user u ON jp.user_id = u.id
+        WHERE jp.id = #{id} AND jp.status = 'ACTIVE'
+          AND jp.posting_start_date &lt;= CURDATE() AND jp.posting_end_date &gt;= CURDATE()
+    </select>
+
+    <select id="findByCondition" resultType="com.blog.domain.JobPostDto">
+        SELECT jp.*,
+               (SELECT uf.stored_name FROM user_file uf WHERE uf.user_id = jp.user_id AND uf.file_type = 'STORE_LOGO' LIMIT 1) AS employerLogoStoredName
+        FROM job_post jp
+        WHERE jp.status = 'ACTIVE'
+          AND jp.posting_start_date &lt;= CURDATE() AND jp.posting_end_date &gt;= CURDATE()
+        <if test="region != null and region != ''">
+            AND jp.address LIKE CONCAT('%', #{region}, '%')
+        </if>
+        <if test="workStartDate != null and workStartDate != '' and workEndDate != null and workEndDate != ''">
+            AND jp.work_start_date &lt;= #{workEndDate}
+            AND jp.work_end_date &gt;= #{workStartDate}
+        </if>
+        <if test="workDaysList != null and workDaysList.size() > 0">
+            <foreach collection="workDaysList" item="day">
+                AND jp.work_days LIKE CONCAT('%', #{day}, '%')
+            </foreach>
+        </if>
+        ORDER BY jp.created_at DESC
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM job_post
+        WHERE status = 'ACTIVE'
+          AND posting_start_date &lt;= CURDATE() AND posting_end_date &gt;= CURDATE()
+    </select>
+
+    <select id="findByUserIdWithApplicantCount" resultType="com.blog.domain.MyJobPostDto">
+        SELECT jp.id, jp.title, jp.workplace_name AS workplaceName,
+               jp.work_start_date AS workStartDate, jp.work_end_date AS workEndDate,
+               jp.work_start_time AS workStartTime, jp.work_end_time AS workEndTime,
+               jp.created_at AS createdAt,
+               (SELECT COUNT(*) FROM job_application WHERE job_post_id = jp.id) AS applicantCount
+        FROM job_post jp
+        WHERE jp.user_id = #{userId}
+        ORDER BY jp.created_at DESC
+    </select>
+
+    <select id="findByIdAndUserId" resultType="com.blog.domain.JobPostDto">
+        SELECT * FROM job_post WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+</mapper>

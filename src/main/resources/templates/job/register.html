@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title=#{page.jobRegister}+' - '+#{nav.brand})}"></th:block>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <h2 class="mb-4"><i class="bi bi-plus-circle me-2"></i><span th:text="#{jobRegister.title}">채용 공고 등록</span></h2>
+
+            <div th:if="${error}" class="alert alert-danger mb-4" th:text="${error}">오류</div>
+            <form th:action="@{/jobs/register}" method="post" enctype="multipart/form-data">
+                <!-- 채용자 정보 -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light" th:text="#{jobRegister.employerInfo}">채용자 정보 (가입 시 입력한 정보)</div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-3" th:if="${!isEmployer}" th:text="#{jobRegister.employerHint}">채용자로 로그인하면 가입 시 입력한 정보가 자동으로 표시됩니다.</p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.employerName}">채용자명</label>
+                                <input type="text" class="form-control" th:value="${employer != null ? employer.name : ''}" readonly th:placeholder="#{jobRegister.employerPlaceholder}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{register.phone}">전화번호</label>
+                                <input type="text" class="form-control" th:value="${employer != null ? employer.phone : ''}" readonly th:placeholder="#{jobRegister.employerPlaceholder}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{jobRegister.workplace}">근로지</label>
+                                <input type="text" class="form-control" th:value="${employer != null ? employer.workplaceName : ''}" readonly th:placeholder="#{jobRegister.employerPlaceholder}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{register.workplaceRegion}">근로지 지역 (도쿄 23구)</label>
+                                <input type="text" class="form-control" th:value="${employerAddressDisplay}" readonly>
+                            </div>
+                            <div class="col-12" th:if="${isEmployer}">
+                                <label class="form-label">매장 사진 / 로고</label>
+                                <p class="text-muted small mb-2">공고 목록·상세에 표시됩니다. 등록하지 않으면 건물 아이콘이 보입니다.</p>
+                                <div class="mb-2" th:if="${storeLogoUrl}">
+                                    <img th:src="${storeLogoUrl}" alt="현재 로고" class="rounded border" style="max-height:80px; object-fit:contain;">
+                                </div>
+                                <input type="file" name="storeLogo" class="form-control" accept="image/*">
+                                <small class="text-muted">변경하려면 새 이미지를 선택하세요. (선택)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 공고 입력 -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light" th:text="#{jobRegister.jobInfo}">공고 정보</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{jobRegister.titleLabel}">공고 제목</label>
+                                <input type="text" name="title" class="form-control" th:placeholder="#{jobRegister.titlePlaceholder}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{register.workplaceRegion}">근무 지역 (도쿄 23구) <span class="text-danger">*</span></label>
+                                <select name="address" class="form-select" required>
+                                    <option value="" th:text="#{register.regionSelect}">지역 선택</option>
+                                    <option value="지요다" th:selected="${employer?.address == '지요다'}" th:text="#{ward.chiyoda}">지요다</option>
+                                    <option value="주오" th:selected="${employer?.address == '주오'}" th:text="#{ward.chuo}">주오</option>
+                                    <option value="미나토" th:selected="${employer?.address == '미나토'}" th:text="#{ward.minato}">미나토</option>
+                                    <option value="신주쿠" th:selected="${employer?.address == '신주쿠'}" th:text="#{ward.shinjuku}">신주쿠</option>
+                                    <option value="분쿄" th:selected="${employer?.address == '분쿄'}" th:text="#{ward.bunkyo}">분쿄</option>
+                                    <option value="다이토" th:selected="${employer?.address == '다이토'}" th:text="#{ward.taito}">다이토</option>
+                                    <option value="스미다" th:selected="${employer?.address == '스미다'}" th:text="#{ward.sumida}">스미다</option>
+                                    <option value="고토" th:selected="${employer?.address == '고토'}" th:text="#{ward.koto}">고토</option>
+                                    <option value="시나가와" th:selected="${employer?.address == '시나가와'}" th:text="#{ward.shinagawa}">시나가와</option>
+                                    <option value="메구로" th:selected="${employer?.address == '메구로'}" th:text="#{ward.meguro}">메구로</option>
+                                    <option value="오타" th:selected="${employer?.address == '오타'}" th:text="#{ward.ota}">오타</option>
+                                    <option value="세타가야" th:selected="${employer?.address == '세타가야'}" th:text="#{ward.setagaya}">세타가야</option>
+                                    <option value="시부야" th:selected="${employer?.address == '시부야'}" th:text="#{ward.shibuya}">시부야</option>
+                                    <option value="나카노" th:selected="${employer?.address == '나카노'}" th:text="#{ward.nakano}">나카노</option>
+                                    <option value="스기나미" th:selected="${employer?.address == '스기나미'}" th:text="#{ward.suginami}">스기나미</option>
+                                    <option value="도시마" th:selected="${employer?.address == '도시마'}" th:text="#{ward.toshima}">도시마</option>
+                                    <option value="기타" th:selected="${employer?.address == '기타'}" th:text="#{ward.kita}">기타</option>
+                                    <option value="아라카와" th:selected="${employer?.address == '아라카와'}" th:text="#{ward.arakawa}">아라카와</option>
+                                    <option value="이타바시" th:selected="${employer?.address == '이타바시'}" th:text="#{ward.itabashi}">이타바시</option>
+                                    <option value="네리마" th:selected="${employer?.address == '네리마'}" th:text="#{ward.nerima}">네리마</option>
+                                    <option value="아다치" th:selected="${employer?.address == '아다치'}" th:text="#{ward.adachi}">아다치</option>
+                                    <option value="가쓰시카" th:selected="${employer?.address == '가쓰시카'}" th:text="#{ward.katsushika}">가쓰시카</option>
+                                    <option value="에도가와" th:selected="${employer?.address == '에도가와'}" th:text="#{ward.edogawa}">에도가와</option>
+                                </select>
+                                <small class="text-muted" th:text="#{jobRegister.regionHint}">지도에 공고가 표시됩니다</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.postingStart}">공고 기간 (시작)</label>
+                                <input type="date" name="postingStartDate" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.postingEnd}">공고 기간 (종료)</label>
+                                <input type="date" name="postingEndDate" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.recruitCount}">모집 인원</label>
+                                <input type="number" name="recruitCount" class="form-control" min="1" value="1" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.wageType}">급여 타입</label>
+                                <select name="wageType" class="form-select">
+                                    <option value="DAILY" th:text="#{jobRegister.wageDaily}">일급</option>
+                                    <option value="HOURLY" th:text="#{jobRegister.wageHourly}">시급</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.wageAmount}">급여 금액 (원)</label>
+                                <input type="number" name="wageAmount" class="form-control" min="0" placeholder="15000" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.workStart}">근무 기간 (시작)</label>
+                                <input type="date" name="workStartDate" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.workEnd}">근무 기간 (종료)</label>
+                                <input type="date" name="workEndDate" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{jobRegister.workDays}">근무 요일</label>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <label class="form-check"><input type="checkbox" name="workDays" value="월" class="form-check-input"> <span th:text="#{day.mon}">월</span></label>
+                                    <label class="form-check"><input type="checkbox" name="workDays" value="화" class="form-check-input"> <span th:text="#{day.tue}">화</span></label>
+                                    <label class="form-check"><input type="checkbox" name="workDays" value="수" class="form-check-input"> <span th:text="#{day.wed}">수</span></label>
+                                    <label class="form-check"><input type="checkbox" name="workDays" value="목" class="form-check-input"> <span th:text="#{day.thu}">목</span></label>
+                                    <label class="form-check"><input type="checkbox" name="workDays" value="금" class="form-check-input"> <span th:text="#{day.fri}">금</span></label>
+                                    <label class="form-check"><input type="checkbox" name="workDays" value="토" class="form-check-input"> <span th:text="#{day.sat}">토</span></label>
+                                    <label class="form-check"><input type="checkbox" name="workDays" value="일" class="form-check-input"> <span th:text="#{day.sun}">일</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.workTimeStart}">근무 시간 (시작)</label>
+                                <input type="time" name="workStartTime" class="form-control" value="09:00" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.workTimeEnd}">근무 시간 (종료)</label>
+                                <input type="time" name="workEndTime" class="form-control" value="18:00" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.breakStart}">휴게 시간 (시작)</label>
+                                <input type="time" name="breakStartTime" class="form-control" value="12:00">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{jobRegister.breakEnd}">휴게 시간 (종료)</label>
+                                <input type="time" name="breakEndTime" class="form-control" value="13:00">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{jobRegister.workContent}">업무 내용</label>
+                                <textarea name="workContent" class="form-control" rows="4" th:placeholder="#{jobRegister.workContentPlaceholder}"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{jobRegister.qualification}">자격/우대정보</label>
+                                <textarea name="qualification" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{jobRegister.precautions}">주의사항</label>
+                                <textarea name="precautions" class="form-control" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" th:text="#{jobRegister.submit}">등록하기</button>
+                    <a th:href="@{/jobs}" class="btn btn-secondary" th:text="#{common.cancel}">취소</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+</body>
+</html>

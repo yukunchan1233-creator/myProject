@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title='회원 관리 - 급구')}"></th:block>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin}">관리자</a></li>
+                    <li class="breadcrumb-item active">회원 관리</li>
+                </ol>
+            </nav>
+            <h2 class="mb-4"><i class="bi bi-people me-2"></i>회원 관리</h2>
+
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>아이디</th>
+                                <th>이름</th>
+                                <th>역할</th>
+                                <th>가입일</th>
+                                <th>상태</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${members}">
+                                <td th:text="${m.username}">user1</td>
+                                <td th:text="${m.name}">홍길동</td>
+                                <td><span class="badge bg-secondary" th:text="${m.roleType}">USER</span></td>
+                                <td th:text="${m.createdAtStr}">2026-02-13</td>
+                                <td><span class="badge bg-success" th:text="${m.enabled ? '활성' : '비활성'}">활성</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${#lists.isEmpty(members)}" class="text-center text-muted py-4">등록된 회원이 없습니다.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+</body>
+</html>

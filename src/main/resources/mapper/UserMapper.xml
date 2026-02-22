@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.UserMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user (
+            username, password, name, email, phone, role_type, enabled,
+            workplace_name, business_number, address, address_detail,
+            bank_name, account_number, account_holder
+        ) VALUES (
+            #{username}, #{password}, #{name}, #{email}, #{phone}, #{roleType}, #{enabled},
+            #{workplaceName}, #{businessNumber}, #{address}, #{addressDetail},
+            #{bankName}, #{accountNumber}, #{accountHolder}
+        )
+    </insert>
+
+    <select id="findByUsername" resultType="com.blog.domain.UserDto">
+        SELECT * FROM user WHERE username = #{username}
+    </select>
+
+    <select id="findById" resultType="com.blog.domain.UserDto">
+        SELECT * FROM user WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultType="com.blog.domain.UserDto">
+        SELECT * FROM user ORDER BY created_at DESC
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM user
+    </select>
+
+    <update id="update">
+        UPDATE user SET
+            name = #{name},
+            email = #{email},
+            phone = #{phone},
+            workplace_name = #{workplaceName},
+            business_number = #{businessNumber},
+            address = #{address},
+            address_detail = #{addressDetail},
+            bank_name = #{bankName},
+            account_number = #{accountNumber},
+            account_holder = #{accountHolder}
+        <if test="password != null and password != ''">
+            , password = #{password}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+</mapper>

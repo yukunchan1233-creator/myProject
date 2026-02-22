@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.BlogMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO blog (user_id, title, content)
+        VALUES (#{userId}, #{title}, #{content})
+    </insert>
+
+    <select id="findByIdWithAuthor" resultType="com.blog.domain.BlogPostDto">
+        SELECT b.id, b.user_id AS userId, b.title, b.content,
+               b.created_at AS createdAt, b.updated_at AS updatedAt,
+               u.name AS authorName
+        FROM blog b
+        JOIN user u ON b.user_id = u.id
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="findAllWithAuthor" resultType="com.blog.domain.BlogPostDto">
+        SELECT b.id, b.user_id AS userId, b.title, b.content,
+               b.created_at AS createdAt, b.updated_at AS updatedAt,
+               u.name AS authorName
+        FROM blog b
+        JOIN user u ON b.user_id = u.id
+        ORDER BY b.created_at DESC
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM blog
+    </select>
+
+</mapper>

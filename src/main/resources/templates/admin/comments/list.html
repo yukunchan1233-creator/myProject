@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title='댓글 관리 - 급구')}"></th:block>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin}">관리자</a></li>
+                    <li class="breadcrumb-item active">댓글 관리</li>
+                </ol>
+            </nav>
+            <h2 class="mb-4"><i class="bi bi-chat-dots me-2"></i>댓글 관리</h2>
+
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>글 제목</th>
+                                <th>댓글 내용</th>
+                                <th>작성자</th>
+                                <th>작성일</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${comments}">
+                                <td th:text="${c.blogTitle}">블로그 글</td>
+                                <td th:text="${#strings.abbreviate(c.content, 30)}">댓글 내용...</td>
+                                <td th:text="${c.authorName}">user1</td>
+                                <td th:text="${c.createdAtStr}">2026-02-13</td>
+                                <td>
+                                    <form th:action="@{/admin/comments/{id}/delete(id=${c.id})}" method="post" class="d-inline" onsubmit="return confirm('삭제하시겠습니까?')">
+                                        <button type="submit" class="btn btn-sm btn-danger">삭제</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${#lists.isEmpty(comments)}" class="text-center text-muted py-4">등록된 댓글이 없습니다.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+</body>
+</html>

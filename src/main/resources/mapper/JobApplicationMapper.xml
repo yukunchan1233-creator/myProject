@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.JobApplicationMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO job_application (job_post_id, user_id, status)
+        VALUES (#{jobPostId}, #{userId}, COALESCE(#{status}, 'PENDING'))
+    </insert>
+
+    <select id="findByJobAndUser" resultType="com.blog.domain.JobApplicationDto">
+        SELECT * FROM job_application
+        WHERE job_post_id = #{jobPostId} AND user_id = #{userId}
+    </select>
+
+    <select id="findApplicationsByUserId" resultType="com.blog.domain.MyApplicationDto">
+        SELECT ja.id AS applicationId, ja.job_post_id AS jobPostId, ja.status, ja.created_at AS appliedAt,
+               jp.workplace_name AS workplaceName, jp.title,
+               jp.work_start_date AS workStartDate, jp.work_end_date AS workEndDate,
+               jp.work_start_time AS workStartTime, jp.work_end_time AS workEndTime,
+               jp.wage_type AS wageType, jp.wage_amount AS wageAmount
+        FROM job_application ja
+        JOIN job_post jp ON ja.job_post_id = jp.id
+        WHERE ja.user_id = #{userId}
+        ORDER BY ja.created_at DESC
+    </select>
+
+    <select id="findApplicantsByJobPostId" resultType="com.blog.domain.ApplicantDto">
+        SELECT ja.id AS applicationId, ja.user_id AS userId, ja.status, ja.created_at AS appliedAt,
+               u.name AS userName, u.phone AS phone
+        FROM job_application ja
+        JOIN user u ON ja.user_id = u.id
+        WHERE ja.job_post_id = #{jobPostId}
+        ORDER BY ja.created_at DESC
+    </select>
+
+    <select id="findById" resultType="com.blog.domain.JobApplicationDto">
+        SELECT id, job_post_id AS jobPostId, user_id AS userId, status, created_at AS createdAt
+        FROM job_application WHERE id = #{id}
+    </select>
+
+    <select id="findApplicantByApplicationId" resultType="com.blog.domain.ApplicantDto">
+        SELECT ja.id AS applicationId, ja.user_id AS userId, ja.status, ja.created_at AS appliedAt,
+               u.name AS userName, u.phone AS phone
+        FROM job_application ja
+        JOIN user u ON ja.user_id = u.id
+        WHERE ja.id = #{applicationId}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE job_application SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="rejectOthersByJobPostId">
+        UPDATE job_application SET status = 'REJECTED'
+        WHERE job_post_id = #{jobPostId} AND id != #{excludeApplicationId}
+    </update>
+
+</mapper>

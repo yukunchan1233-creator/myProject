@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title=#{page.mypage}+' - '+#{nav.brand})}"></th:block>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/mypage}" th:text="#{mypage.title}">마이페이지</a></li>
+                    <li class="breadcrumb-item active" th:text="#{mypage.menu.edit}">개인정보수정</li>
+                </ol>
+            </nav>
+            <h2 class="mb-4"><i class="bi bi-person-gear me-2"></i><span th:text="#{mypage.menu.edit}">개인정보수정</span></h2>
+            <div th:if="${message}" class="alert alert-success" th:text="#{${message}}">수정 완료</div>
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}">오류</div>
+
+            <form th:action="@{/mypage}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="id" th:value="${user.id}">
+                <div class="card mb-4">
+                    <div class="card-header" th:text="#{register.basicInfo}">기본 정보</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{register.userId}">아이디</label>
+                                <input type="text" class="form-control" th:value="${user.username}" readonly disabled>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{mypage.passwordChange}">비밀번호 변경</label>
+                                <input type="password" name="password" class="form-control" th:placeholder="#{mypage.passwordPlaceholder}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{register.name}">이름</label>
+                                <input type="text" name="name" class="form-control" th:value="${user.name}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{register.phone}">전화번호</label>
+                                <input type="tel" name="phone" class="form-control" th:value="${user.phone}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{register.email}">이메일</label>
+                                <input type="email" name="email" class="form-control" th:value="${user.email}" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4" th:if="${user.roleType == 'EMPLOYER'}">
+                    <div class="card-header" th:text="#{mypage.workplaceCard}">근로지 정보 (채용자)</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{register.workplaceName}">사업장명</label>
+                                <input type="text" name="workplaceName" class="form-control" th:value="${user.workplaceName}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{register.businessNumber}">사업자번호</label>
+                                <input type="text" name="businessNumber" class="form-control" th:value="${user.businessNumber}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{register.workplaceRegion}">근로지 지역 (도쿄 23구)</label>
+                                <select name="address" class="form-select">
+                                    <option value="" th:text="#{register.regionSelect}">지역 선택</option>
+                                    <option value="지요다" th:selected="${user.address == '지요다'}" th:text="#{ward.chiyoda}">지요다구</option>
+                                    <option value="주오" th:selected="${user.address == '주오'}" th:text="#{ward.chuo}">주오구</option>
+                                    <option value="미나토" th:selected="${user.address == '미나토'}" th:text="#{ward.minato}">미나토구</option>
+                                    <option value="신주쿠" th:selected="${user.address == '신주쿠'}" th:text="#{ward.shinjuku}">신주쿠구</option>
+                                    <option value="분쿄" th:selected="${user.address == '분쿄'}" th:text="#{ward.bunkyo}">분쿄구</option>
+                                    <option value="다이토" th:selected="${user.address == '다이토'}" th:text="#{ward.taito}">다이토구</option>
+                                    <option value="스미다" th:selected="${user.address == '스미다'}" th:text="#{ward.sumida}">스미다구</option>
+                                    <option value="고토" th:selected="${user.address == '고토'}" th:text="#{ward.koto}">고토구</option>
+                                    <option value="시나가와" th:selected="${user.address == '시나가와'}" th:text="#{ward.shinagawa}">시나가와구</option>
+                                    <option value="메구로" th:selected="${user.address == '메구로'}" th:text="#{ward.meguro}">메구로구</option>
+                                    <option value="오타" th:selected="${user.address == '오타'}" th:text="#{ward.ota}">오타구</option>
+                                    <option value="세타가야" th:selected="${user.address == '세타가야'}" th:text="#{ward.setagaya}">세타가야구</option>
+                                    <option value="시부야" th:selected="${user.address == '시부야'}" th:text="#{ward.shibuya}">시부야구</option>
+                                    <option value="나카노" th:selected="${user.address == '나카노'}" th:text="#{ward.nakano}">나카노구</option>
+                                    <option value="스기나미" th:selected="${user.address == '스기나미'}" th:text="#{ward.suginami}">스기나미구</option>
+                                    <option value="도시마" th:selected="${user.address == '도시마'}" th:text="#{ward.toshima}">도시마구</option>
+                                    <option value="기타" th:selected="${user.address == '기타'}" th:text="#{ward.kita}">기타구</option>
+                                    <option value="아라카와" th:selected="${user.address == '아라카와'}" th:text="#{ward.arakawa}">아라카와구</option>
+                                    <option value="이타바시" th:selected="${user.address == '이타바시'}" th:text="#{ward.itabashi}">이타바시구</option>
+                                    <option value="네리마" th:selected="${user.address == '네리마'}" th:text="#{ward.nerima}">네리마구</option>
+                                    <option value="아다치" th:selected="${user.address == '아다치'}" th:text="#{ward.adachi}">아다치구</option>
+                                    <option value="가쓰시카" th:selected="${user.address == '가쓰시카'}" th:text="#{ward.katsushika}">가쓰시카구</option>
+                                    <option value="에도가와" th:selected="${user.address == '에도가와'}" th:text="#{ward.edogawa}">에도가와구</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" th:text="#{register.addressDetail}">상세주소</label>
+                                <input type="text" name="addressDetail" class="form-control" th:value="${user.addressDetail}" th:placeholder="#{register.addressDetailPlaceholder}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">매장 사진 / 로고</label>
+                                <div class="mb-2" th:if="${storeLogoUrl}">
+                                    <img th:src="${storeLogoUrl}" alt="현재 로고" class="rounded" style="max-height:80px; object-fit:contain;">
+                                </div>
+                                <input type="file" name="storeLogo" class="form-control" accept="image/*">
+                                <small class="text-muted">공고 목록·상세에 표시됩니다. (선택, 변경 시에만 선택)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4" th:if="${user.roleType == 'WORKER'}">
+                    <div class="card-header" th:text="#{mypage.accountCard}">계좌정보 (근로자)</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label" th:text="#{register.bankName}">은행명</label>
+                                <input type="text" name="bankName" class="form-control" th:value="${user.bankName}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" th:text="#{register.accountNumber}">계좌번호</label>
+                                <input type="text" name="accountNumber" class="form-control" th:value="${user.accountNumber}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" th:text="#{register.accountHolder}">예금주</label>
+                                <input type="text" name="accountHolder" class="form-control" th:value="${user.accountHolder}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4" th:if="${user.roleType == 'ADMIN' || user.roleType == null}">
+                    <div class="card-header" th:text="#{mypage.extraCard}">추가 정보</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{register.workplaceName}">사업장명</label>
+                                <input type="text" name="workplaceName" class="form-control" th:value="${user.workplaceName}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" th:text="#{mypage.regionLabel}">지역 (도쿄 23구)</label>
+                                <select name="address" class="form-select">
+                                    <option value="" th:text="#{register.regionSelect}">지역 선택</option>
+                                    <option value="지요다" th:selected="${user.address == '지요다'}" th:text="#{ward.chiyoda}">지요다구</option>
+                                    <option value="주오" th:selected="${user.address == '주오'}" th:text="#{ward.chuo}">주오구</option>
+                                    <option value="미나토" th:selected="${user.address == '미나토'}" th:text="#{ward.minato}">미나토구</option>
+                                    <option value="신주쿠" th:selected="${user.address == '신주쿠'}" th:text="#{ward.shinjuku}">신주쿠구</option>
+                                    <option value="분쿄" th:selected="${user.address == '분쿄'}" th:text="#{ward.bunkyo}">분쿄구</option>
+                                    <option value="다이토" th:selected="${user.address == '다이토'}" th:text="#{ward.taito}">다이토구</option>
+                                    <option value="스미다" th:selected="${user.address == '스미다'}" th:text="#{ward.sumida}">스미다구</option>
+                                    <option value="고토" th:selected="${user.address == '고토'}" th:text="#{ward.koto}">고토구</option>
+                                    <option value="시나가와" th:selected="${user.address == '시나가와'}" th:text="#{ward.shinagawa}">시나가와구</option>
+                                    <option value="메구로" th:selected="${user.address == '메구로'}" th:text="#{ward.meguro}">메구로구</option>
+                                    <option value="오타" th:selected="${user.address == '오타'}" th:text="#{ward.ota}">오타구</option>
+                                    <option value="세타가야" th:selected="${user.address == '세타가야'}" th:text="#{ward.setagaya}">세타가야구</option>
+                                    <option value="시부야" th:selected="${user.address == '시부야'}" th:text="#{ward.shibuya}">시부야구</option>
+                                    <option value="나카노" th:selected="${user.address == '나카노'}" th:text="#{ward.nakano}">나카노구</option>
+                                    <option value="스기나미" th:selected="${user.address == '스기나미'}" th:text="#{ward.suginami}">스기나미구</option>
+                                    <option value="도시마" th:selected="${user.address == '도시마'}" th:text="#{ward.toshima}">도시마구</option>
+                                    <option value="기타" th:selected="${user.address == '기타'}" th:text="#{ward.kita}">기타구</option>
+                                    <option value="아라카와" th:selected="${user.address == '아라카와'}" th:text="#{ward.arakawa}">아라카와구</option>
+                                    <option value="이타바시" th:selected="${user.address == '이타바시'}" th:text="#{ward.itabashi}">이타바시구</option>
+                                    <option value="네리마" th:selected="${user.address == '네리마'}" th:text="#{ward.nerima}">네리마구</option>
+                                    <option value="아다치" th:selected="${user.address == '아다치'}" th:text="#{ward.adachi}">아다치구</option>
+                                    <option value="가쓰시카" th:selected="${user.address == '가쓰시카'}" th:text="#{ward.katsushika}">가쓰시카구</option>
+                                    <option value="에도가와" th:selected="${user.address == '에도가와'}" th:text="#{ward.edogawa}">에도가와구</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" th:text="#{register.bankName}">은행명</label>
+                                <input type="text" name="bankName" class="form-control" th:value="${user.bankName}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" th:text="#{register.accountNumber}">계좌번호</label>
+                                <input type="text" name="accountNumber" class="form-control" th:value="${user.accountNumber}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" th:text="#{register.accountHolder}">예금주</label>
+                                <input type="text" name="accountHolder" class="form-control" th:value="${user.accountHolder}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" th:text="#{common.submit}">저장</button>
+                    <a th:href="@{/mypage}" class="btn btn-secondary" th:text="#{common.cancel}">취소</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+</body>
+</html>

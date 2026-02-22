@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.UserFileMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_file (user_id, file_type, original_name, stored_name, file_path)
+        VALUES (#{userId}, #{fileType}, #{originalName}, #{storedName}, #{filePath})
+    </insert>
+
+    <select id="findByUserIdAndFileType" resultType="com.blog.domain.UserFileDto">
+        SELECT id, user_id AS userId, file_type AS fileType, original_name AS originalName,
+               stored_name AS storedName, file_path AS filePath, created_at AS createdAt
+        FROM user_file
+        WHERE user_id = #{userId} AND file_type = #{fileType}
+        ORDER BY id DESC LIMIT 1
+    </select>
+
+    <delete id="deleteByUserIdAndFileType">
+        DELETE FROM user_file WHERE user_id = #{userId} AND file_type = #{fileType}
+    </delete>
+
+</mapper>

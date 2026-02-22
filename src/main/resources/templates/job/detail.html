@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title=#{page.jobDetail}+' - '+#{nav.brand})}"></th:block>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <div th:if="${message}" class="alert alert-info mb-4" th:text="${message}"></div>
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}" th:text="#{nav.home}">홈</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/jobs}" th:text="#{nav.jobs}">알바찾기</a></li>
+                    <li class="breadcrumb-item active" th:text="#{jobDetail.breadcrumb}">공고 상세</li>
+                </ol>
+            </nav>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded bg-light d-flex align-items-center justify-content-center me-3 overflow-hidden" style="width:80px;height:80px;">
+                                    <img th:if="${job.logoUrl}" th:src="${job.logoUrl}" alt="" class="w-100 h-100" style="object-fit:cover;">
+                                    <i th:unless="${job.logoUrl}" class="bi bi-building text-primary fs-1"></i>
+                                </div>
+                                <div>
+                                    <h4 class="mb-1" th:text="${job.workplaceName}">채용장소명</h4>
+                                    <span class="text-muted" th:text="${job.timeAgo}">3시간 전</span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-4"><strong th:text="#{jobDetail.workDate}">근로 날짜</strong><br><span th:text="${job.workDateStr}">2/15 (토)</span></div>
+                                <div class="col-md-4"><strong th:text="#{jobDetail.workTime}">근무 시간</strong><br><span th:text="${job.workTimeStr}">09:00 ~ 18:00</span></div>
+                                <div class="col-md-4"><strong th:text="#{jobDetail.wage}">급여</strong><br><span class="text-primary fw-bold" th:text="${job.wageStr}">일급 15,000엔</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-white">
+                            <i class="bi bi-geo-alt me-2"></i><span th:text="#{jobDetail.location}">위치</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-2">
+                                <span th:text="${jobAddressForCopy}">東京都新宿区西新宿1-1-1</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary ms-2" onclick="copyAddress()" >
+                                    <i class="bi bi-clipboard"></i> <span th:text="#{jobDetail.copyAddress}">주소복사</span>
+                                </button>
+                            </p>
+                            <!-- API 키·주소 있으면 지도만, 없으면 안내 문구만 -->
+                            <div id="jobMap" class="rounded border overflow-hidden" style="height:280px; display:none;"
+                                 th:if="${googleMapsApiKey != null && !googleMapsApiKey.isEmpty() && jobAddressForCopy != null && !jobAddressForCopy.isEmpty()}"></div>
+                            <div id="jobMapPlaceholder" class="rounded border bg-light d-flex align-items-center justify-content-center" style="height:280px;"
+                                 th:if="${googleMapsApiKey == null || googleMapsApiKey.isEmpty() || jobAddressForCopy == null || jobAddressForCopy.isEmpty()}">
+                                <span class="text-muted" th:text="#{jobDetail.mapHint}">구글 지도 (주소 연동 예정)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4" th:if="${job.workContent}">
+                        <div class="card-header bg-white" th:text="#{jobDetail.workContent}">업무 내용</div>
+                        <div class="card-body" th:utext="${job.workContent}">물류센터 재고 정리, 박스 적재 등</div>
+                    </div>
+
+                    <div class="card mb-4" th:if="${job.qualification}">
+                        <div class="card-header bg-white" th:text="#{jobDetail.qualification}">자격/우대정보</div>
+                        <div class="card-body" th:text="${job.qualification}"> - </div>
+                    </div>
+
+                    <div class="card mb-4" th:if="${job.requirements}">
+                        <div class="card-header bg-white" th:text="#{jobDetail.requirements}">채용자 요구사항</div>
+                        <div class="card-body" th:text="${job.requirements}"> - </div>
+                    </div>
+
+                    <div class="card mb-4" th:if="${job.precautions}">
+                        <div class="card-header bg-white" th:text="#{jobDetail.precautions}">주의사항</div>
+                        <div class="card-body" th:text="${job.precautions}"> - </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card sticky-top">
+                        <div class="card-header" th:text="#{jobDetail.employerInfo}">채용자 정보</div>
+                        <div class="card-body">
+                            <p class="mb-1"><strong th:text="${job.employerName}">홍길동</strong></p>
+                            <p class="mb-0 text-muted" th:text="${job.employerPhone}">010-1234-5678</p>
+                            <hr>
+                            <a href="#" th:href="${job.employerPhone != null ? 'tel:' + job.employerPhone : '#'}" class="btn btn-primary w-100 mb-2" th:text="#{jobDetail.callInquiry}">전화 문의</a>
+                            <form th:if="${canApply}" th:action="@{/jobs/{id}/apply(id=${job.id})}" method="post" class="mb-0">
+                                <button type="submit" class="btn btn-success w-100" th:text="#{jobDetail.apply}">지원하기</button>
+                            </form>
+                            <div th:if="${hasApplied}" class="alert alert-info py-2 mb-0" th:text="#{jobDetail.applied}">지원 완료</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+    <script th:inline="javascript">
+        const address = /*[[${jobAddressForCopy}]]*/ '';
+        const copyMsg = /*[[#{jobDetail.copySuccess}]]*/ '주소가 복사되었습니다.';
+        const apiKey = /*[[${googleMapsApiKey}]]*/ '';
+
+        function copyAddress() {
+            navigator.clipboard.writeText(address).then(() => alert(copyMsg));
+        }
+
+        if (apiKey && address) {
+            var s = document.createElement('script');
+            s.src = 'https://maps.googleapis.com/maps/api/js?key=' + apiKey + '&callback=initJobMap';
+            s.async = true;
+            s.defer = true;
+            document.head.appendChild(s);
+        }
+
+        function initJobMap() {
+            try {
+                if (typeof google === 'undefined' || !google.maps) return;
+                var mapEl = document.getElementById('jobMap');
+                var placeholder = document.getElementById('jobMapPlaceholder');
+                if (!mapEl || !address) return;
+                var geocoder = new google.maps.Geocoder();
+                geocoder.geocode({ address: address }, function(results, status) {
+                    if (status !== 'OK' || !results || !results[0]) {
+                        if (placeholder && placeholder.querySelector('span')) placeholder.querySelector('span').textContent = '주소를 지도에 표시할 수 없습니다.';
+                        return;
+                    }
+                    if (placeholder) placeholder.style.display = 'none';
+                    mapEl.style.display = 'block';
+                    var loc = results[0].geometry.location;
+                    var map = new google.maps.Map(mapEl, { center: loc, zoom: 16 });
+                    new google.maps.Marker({ position: loc, map: map, title: address });
+                });
+            } catch (e) { console.warn('Map init error', e); }
+        }
+    </script>
+</body>
+</html>

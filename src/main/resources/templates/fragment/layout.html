@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}">
+<head>
+    <!--
+        공통 head fragment
+        - Bootstrap 5 CDN
+        - 공통 CSS
+        - 페이지별 title 파라미터
+    -->
+    <th:block th:fragment="head(title)">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title th:text="${title}">급구 - 도쿄 당일알바</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+        <style>
+            :root {
+                --primary: #2563eb;
+                --primary-dark: #1d4ed8;
+                --primary-soft: #eff6ff;
+                --accent: #f59e0b;
+                --text: #1e293b;
+                --text-muted: #64748b;
+            }
+            body {
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+                color: var(--text);
+                background: #fafafa;
+            }
+            main { flex: 1; }
+            .navbar {
+                background: #fff !important;
+                border-bottom: 1px solid rgba(0,0,0,0.06);
+            }
+            .navbar-brand {
+                font-weight: 700;
+                font-size: 1.4rem;
+                min-height: 80px;
+                padding-top: 0.25rem;
+                padding-bottom: 0.25rem;
+            }
+            .site-logo { max-height: 80px; width: auto; object-fit: contain; }
+            .nav-link {
+                font-weight: 500;
+                color: var(--text) !important;
+                padding: 0.5rem 0.75rem !important;
+                border-radius: 0.375rem;
+            }
+            .nav-link:hover { background: var(--primary-soft); color: var(--primary) !important; }
+            .nav-link.active { color: var(--primary) !important; background: var(--primary-soft); }
+            .job-card {
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                cursor: pointer;
+                border: 1px solid rgba(0,0,0,0.06);
+                border-radius: 0.75rem;
+                overflow: hidden;
+            }
+            .job-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+                border-color: rgba(37, 99, 235, 0.2);
+            }
+            .time-ago { color: var(--text-muted); font-size: 0.8125rem; }
+            .wage-badge {
+                background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+                color: white;
+                font-weight: 600;
+                padding: 0.4rem 0.75rem;
+                border-radius: 0.5rem;
+            }
+            .btn-primary {
+                font-weight: 600;
+                border-radius: 0.5rem;
+                padding: 0.5rem 1.25rem;
+            }
+            .form-control, .form-select {
+                border-radius: 0.5rem;
+                border-color: #e2e8f0;
+            }
+            .form-control:focus, .form-select:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            }
+                        .card {
+                border: 1px solid rgba(0,0,0,0.06);
+                border-radius: 0.75rem;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            }
+            .card-header {
+                background: #f8fafc;
+                border-bottom: 1px solid rgba(0,0,0,0.06);
+                font-weight: 600;
+                padding: 0.75rem 1rem;
+                border-radius: 0.75rem 0.75rem 0 0;
+            }
+            footer {
+                background: #1e293b;
+                color: #94a3b8;
+                font-size: 0.875rem;
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+    <!--
+        공통 header - 로고, 네비게이션, 로그인/로그아웃
+        sec:authorize로 로그인 여부에 따라 메뉴 분기
+    -->
+    <header th:fragment="header">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center py-0" th:href="@{/}" title="今日、スグ働ける!">
+                    <img th:src="@{/images/logo.png}" alt="ソクバ - 今日、スグ働ける!" class="site-logo" height="80" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                    <span class="text-primary d-none align-items-center" style="font-weight: 700; font-size: 1.4rem;">
+                        <i class="bi bi-briefcase-fill me-1"></i><span th:text="#{nav.brand}">급구</span> <small class="text-muted" th:text="#{nav.tokyo}">(도쿄)</small>
+                    </span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navMenu">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/}" th:classappend="${menu == 'home'} ? 'active fw-bold' : ''" th:text="#{nav.home}">홈</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/jobs}" th:classappend="${menu == 'jobs'} ? 'active fw-bold' : ''" th:text="#{nav.jobs}">알바찾기</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasAnyRole('EMPLOYER','ADMIN')">
+                            <a class="nav-link" th:href="@{/jobs/register}" th:classappend="${menu == 'register'} ? 'active fw-bold' : ''" th:text="#{nav.register}">공고등록</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/community}" th:classappend="${menu == 'community'} ? 'active fw-bold' : ''" th:text="#{nav.community}">커뮤니티</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                            <a class="nav-link text-danger" th:href="@{/admin}" th:text="#{nav.admin}">관리자</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav align-items-center">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle py-1" href="#" data-bs-toggle="dropdown" th:text="#{nav.language}">언어선택</a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item lang-switch" href="#" data-lang="ko" th:text="#{nav.lang.ko}">한국어 버전</a></li>
+                                <li><a class="dropdown-item lang-switch" href="#" data-lang="en" th:text="#{nav.lang.en}">영어 버전</a></li>
+                                <li><a class="dropdown-item lang-switch" href="#" data-lang="ja" th:text="#{nav.lang.ja}">일본어 버전</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                            <a class="nav-link" th:href="@{/login}" th:text="#{nav.login}">로그인</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                            <a class="btn btn-primary ms-2 px-3" th:href="@{/register}" th:text="#{nav.signup}">회원가입</a>
+                        </li>
+                        <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <span sec:authentication="name"></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" th:href="@{/mypage}" th:text="#{nav.mypage}">마이페이지</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form th:action="@{/logout}" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item" th:text="#{nav.logout}">로그아웃</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 공통 footer -->
+    <footer th:fragment="footer" class="py-4 mt-auto">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1" th:text="#{footer.copyright}">&copy; 2026 급구. 도쿄 23구 당일알바 채용 플랫폼</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-decoration-none text-secondary me-3" th:text="#{footer.terms}">이용약관</a>
+                    <a href="#" class="text-decoration-none text-secondary" th:text="#{footer.privacy}">개인정보처리방침</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 공통 스크립트 -->
+    <th:block th:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            document.querySelectorAll('a.lang-switch').forEach(function(a) {
+                a.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var lang = this.getAttribute('data-lang');
+                    var path = window.location.pathname;
+                    var search = window.location.search || '';
+                    var params = new URLSearchParams(search);
+                    params.set('lang', lang);
+                    window.location.href = path + '?' + params.toString();
+                });
+            });
+        </script>
+    </th:block>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title='블로그 - 급구')}"></th:block>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/blog}">블로그</a></li>
+                    <li class="breadcrumb-item active">상세</li>
+                </ol>
+            </nav>
+
+            <article class="card mb-4">
+                <div class="card-body">
+                    <h2 class="card-title" th:text="${post.title}">글 제목</h2>
+                    <p class="text-muted">
+                        <span th:text="${post.authorName}">작성자</span> |
+                        <span th:text="${post.createdAtStr}">2026-02-13</span>
+                    </p>
+                    <hr>
+                    <div class="content" th:utext="${post.content}">글 내용</div>
+                </div>
+            </article>
+
+            <!-- 댓글 -->
+            <div class="card">
+                <div class="card-header">댓글</div>
+                <div class="card-body">
+                    <form th:action="@{/blog/{id}/comment(id=${post.id})}" method="post" class="mb-4">
+                        <div class="mb-2">
+                            <textarea name="content" class="form-control" rows="2" placeholder="댓글을 입력하세요" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">등록</button>
+                    </form>
+                    <ul class="list-group list-group-flush">
+                        <li th:each="c : ${comments}" class="list-group-item d-flex justify-content-between">
+                            <div>
+                                <strong th:text="${c.authorName}">작성자</strong>
+                                <span class="text-muted small ms-2" th:text="${c.createdAtStr}">2026-02-13</span>
+                                <p class="mb-0 mt-1" th:text="${c.content}">댓글 내용</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <div th:if="${#lists.isEmpty(comments)}" class="text-muted text-center py-3">댓글이 없습니다.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+</body>
+</html>

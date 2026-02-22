@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.CommunityPostMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO community_post (user_id, community_type, title, content, view_count)
+        VALUES (#{userId}, #{communityType}, #{title}, #{content}, COALESCE(#{viewCount}, 0))
+    </insert>
+
+    <select id="findByCommunityType" resultType="com.blog.domain.CommunityPostDto">
+        SELECT id, user_id AS userId, community_type AS communityType, title, content,
+               view_count AS viewCount, created_at AS createdAt
+        FROM community_post
+        WHERE community_type = #{communityType}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByIdAndType" resultType="com.blog.domain.CommunityPostDto">
+        SELECT id, user_id AS userId, community_type AS communityType, title, content,
+               view_count AS viewCount, created_at AS createdAt
+        FROM community_post
+        WHERE id = #{id} AND community_type = #{communityType}
+    </select>
+
+    <update id="incrementViewCount">
+        UPDATE community_post SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+</mapper>

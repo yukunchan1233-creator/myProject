@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title=#{mypage.applicants.applicantDetail}+' - '+#{nav.brand})}"></th:block>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <div th:if="${message}" class="alert alert-info mb-3" th:text="#{${message}}"></div>
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/mypage}" th:text="#{mypage.title}">마이페이지</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/mypage/applicants}" th:text="#{mypage.menu.applicants}">지원자 목록</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/mypage/applicants/{id}(id=${jobId})}" th:text="${jobTitle}">공고</a></li>
+                    <li class="breadcrumb-item active" th:text="#{mypage.applicants.applicantDetail}">지원자 정보</li>
+                </ol>
+            </nav>
+            <h2 class="mb-4"><i class="bi bi-person-vcard me-2"></i><span th:text="#{mypage.applicants.applicantDetail}">지원자 정보</span></h2>
+
+            <div class="card mb-4">
+                <div class="card-header" th:text="${jobTitle}">공고 제목</div>
+                <div class="card-body">
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <th width="120" th:text="#{mypage.applicants.name}">이름</th>
+                            <td th:text="${applicant.userName}">-</td>
+                        </tr>
+                        <tr>
+                            <th th:text="#{mypage.applicants.phone}">연락처</th>
+                            <td>
+                                <span th:text="${applicant.phone}">-</span>
+                                <a th:if="${applicant.phone}" th:href="${'tel:' + applicant.phone}" class="btn btn-sm btn-outline-primary ms-2"><i class="bi bi-telephone"></i></a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th th:text="#{mypage.appliedAt}">지원일시</th>
+                            <td th:text="${applicant.appliedAt != null ? #temporals.format(applicant.appliedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                        </tr>
+                        <tr>
+                            <th th:text="#{mypage.status.pending}">상태</th>
+                            <td>
+                                <span class="badge bg-success" th:if="${applicant.status == 'APPROVED'}" th:text="#{mypage.status.approved}">근무확정</span>
+                                <span class="badge bg-danger" th:if="${applicant.status == 'REJECTED'}" th:text="#{mypage.status.rejected}">지원거절</span>
+                                <span class="badge bg-secondary" th:if="${applicant.status == 'PENDING'}" th:text="#{mypage.applicants.statusPending}">대기</span>
+                            </td>
+                        </tr>
+                    </table>
+                    <hr>
+                    <div th:if="${applicant.status == 'PENDING'}">
+                        <form th:action="@{/mypage/applicants/{jobId}/select/{applicationId}(jobId=${jobId}, applicationId=${applicant.applicationId})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i><span th:text="#{mypage.applicants.select}">선택하기 (근무확정)</span></button>
+                        </form>
+                        <p class="text-muted small mt-2 mb-0" th:text="#{mypage.applicants.selectHint}">선택 시 해당 지원자에게 근무확정, 나머지 지원자에게 지원거절 알림이 전달됩니다.</p>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <a th:href="@{/mypage/applicants/{id}(id=${jobId})}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i><span th:text="#{mypage.applicants.backToList}">목록으로</span></a>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+</body>
+</html>

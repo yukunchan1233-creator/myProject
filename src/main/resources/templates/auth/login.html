@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title=#{page.login}+' - '+#{nav.brand})}"></th:block>
+    <style>
+        .login-card {
+            max-width: 420px;
+            margin: 0 auto;
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        .login-card .card-body { padding: 2rem 2.5rem; }
+        .login-card h3 { font-weight: 700; letter-spacing: -0.02em; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <div class="login-card card shadow">
+                <div class="card-body p-5">
+                    <h3 class="text-center mb-4" th:text="#{login.title}">로그인</h3>
+                    <div th:if="${errorMsg}" class="alert alert-danger" th:text="${errorMsg}">아이디 또는 비밀번호가 올바르지 않습니다.</div>
+                    <div th:if="${logoutMsg}" class="alert alert-info" th:text="${logoutMsg}">로그아웃되었습니다.</div>
+                    <div th:if="${registeredMsg}" class="alert alert-success" th:text="${registeredMsg}">회원가입이 완료되었습니다. 로그인해 주세요.</div>
+                    <form th:action="@{/login}" method="post">		<!-- /login은 SecurityConfig에서 가로챔 -->
+                        <div class="mb-3">			<!-- mb-3 = margin-bottom(아래 여백) 3단계 → 입력칸 아래 간격 띄우기 -->
+                            <label class="form-label" th:text="#{register.userId}">아이디</label>
+                            <input type="text" name="username" class="form-control" required autofocus>		<!-- required:빈 값이면 제출 자체가 안 됨 (브라우저에서 막음)  / autofocus: 페이지 들어오자마자 커서가 이 칸에 자동으로 들어감 -->
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label" th:text="#{register.password}">비밀번호</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2" th:text="#{login.submit}">로그인</button>
+                    </form>
+                    <div th:if="${oauthGoogleEnabled}" class="text-center my-3">
+                        <span class="text-muted small" th:text="#{common.or}">또는</span>
+                    </div>
+                    <a th:if="${oauthGoogleEnabled}" th:href="@{/oauth2/authorization/google}" class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2" th:text="#{login.google}">
+                        Google로 로그인
+                    </a>
+                    <hr>
+                    <p class="text-center mb-0">
+                        <span th:text="#{login.noAccount}">아직 회원이 아니신가요?</span> <a th:href="@{/register}" th:text="#{nav.signup}">회원가입</a>
+                    </p>
+                </div>
+            </div>					
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.CommentMapper">
+
+    <insert id="insert">
+        INSERT INTO comment (blog_id, user_id, content)
+        VALUES (#{blogId}, #{userId}, #{content})
+    </insert>
+
+    <select id="findByBlogIdWithAuthor" resultType="com.blog.domain.CommentPostDto">
+        SELECT c.id, c.blog_id AS blogId, c.user_id AS userId, c.content, c.created_at AS createdAt,
+               u.name AS authorName
+        FROM comment c
+        JOIN user u ON c.user_id = u.id
+        WHERE c.blog_id = #{blogId}
+        ORDER BY c.created_at ASC
+    </select>
+
+    <select id="findAllForAdmin" resultType="com.blog.domain.CommentPostDto">
+        SELECT c.id, c.blog_id AS blogId, c.content, c.created_at AS createdAt,
+               u.name AS authorName, b.title AS blogTitle
+        FROM comment c
+        JOIN user u ON c.user_id = u.id
+        JOIN blog b ON c.blog_id = b.id
+        ORDER BY c.created_at DESC
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM comment WHERE id = #{id}
+    </delete>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM comment
+    </select>
+
+</mapper>

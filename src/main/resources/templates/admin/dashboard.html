@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragment/layout :: head(title='관리자 대시보드 - 급구')}"></th:block>
+</head>
+<body>
+    <div th:replace="~{fragment/layout :: header}"></div>
+
+    <main class="py-5">
+        <div class="container">
+            <h2 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>관리자 대시보드</h2>
+
+            <!-- 통계 카드 -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-3">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <h6 class="text-muted">전체 회원</h6>
+                            <h3 th:text="${stats.totalMembers}">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-success">
+                        <div class="card-body">
+                            <h6 class="text-muted">전체 공고</h6>
+                            <h3 th:text="${stats.totalJobs}">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-info">
+                        <div class="card-body">
+                            <h6 class="text-muted">전체 댓글</h6>
+                            <h3 th:text="${stats.totalComments}">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-warning">
+                        <div class="card-body">
+                            <h6 class="text-muted">오늘 가입</h6>
+                            <h3 th:text="${stats.todayMembers}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 메뉴 -->
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <a th:href="@{/admin/members}" class="card text-decoration-none text-dark h-100">
+                        <div class="card-body">
+                            <i class="bi bi-people display-4 text-primary"></i>
+                            <h5 class="mt-2">회원 관리</h5>
+                            <p class="text-muted mb-0">회원 목록 조회 및 관리</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <a th:href="@{/admin/comments}" class="card text-decoration-none text-dark h-100">
+                        <div class="card-body">
+                            <i class="bi bi-chat-dots display-4 text-success"></i>
+                            <h5 class="mt-2">댓글 관리</h5>
+                            <p class="text-muted mb-0">댓글 목록 조회 및 삭제</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragment/layout :: footer}"></div>
+    <th:block th:replace="~{fragment/layout :: scripts}"></th:block>
+</body>
+</html>
